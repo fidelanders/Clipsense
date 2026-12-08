@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">ClipSense</string>
+    <string name="tagline_hero">Turn any video into clear sense.</string>
+    <string name="paste_link_hint">Paste website, Drive, or direct video link</string>
+    <string name="analyze_link">Analyze Link</string>
+    <string name="pick_device_video">Device Video</string>
+    <string name="browse_drive_files">Drive / Files</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_clear_url">Clear link</string>
+    <string name="cd_paste_url">Paste link from clipboard</string>
+    <string name="cd_star_analysis">Toggle bookmark</string>
+    <string name="cd_delete_analysis">Delete analysis</string>
+    <string name="cd_copy_report">Copy compiled report</string>
+    <string name="cd_send_question">Send question</string>
+</resources>

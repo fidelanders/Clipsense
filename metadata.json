@@ -1,0 +1,6 @@
+{
+  "name": "ClipSense",
+  "description": "Collect videos from links or your device, transcribe audio to text, detect key wording, and compile AI-powered video insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

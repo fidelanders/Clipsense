@@ -1,0 +1,53 @@
+name: Build ClipSense Release APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-release-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Generate CI signing keystore for release APK
+        run: |
+          PASS="${{ secrets.KEYSTORE_PASS }}"
+          if [ -z "$PASS" ]; then
+            PASS="clipsense_ci_test_pass"
+          fi
+          echo "STORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$PASS" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PATH=${{ runner.temp }}/my-upload-key.jks" >> "$GITHUB_ENV"
+          keytool -genkeypair -v \
+            -keystore "${{ runner.temp }}/my-upload-key.jks" \
+            -alias upload \
+            -storepass "$PASS" \
+            -keypass "$PASS" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=ClipSense,O=Personal,C=US"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Signed Release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClipSense-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "VideoAnalysis": {
+      "title": "VideoAnalysis",
+      "description": "A transcribed and AI-analyzed video or audio recording collected from a URL, Drive, or local device.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise descriptive title of the analyzed video."
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["URL", "DRIVE", "DEVICE"],
+          "description": "Origin of the video recording."
+        },
+        "sourceLabel": {
+          "type": "string",
+          "description": "Human-readable filename or domain label."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "description": "Optional source link if collected from web or Google Drive."
+        },
+        "durationLabel": {
+          "type": "string",
+          "description": "Formatted duration label of the media."
+        },
+        "language": {
+          "type": "string",
+          "description": "Detected primary spoken language."
+        },
+        "toneAndMood": {
+          "type": "string",
+          "description": "Detected tone and delivery style."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Overview explaining what the video is all about."
+        },
+        "compiledSense": {
+          "type": "string",
+          "description": "Cohesive synthesis compiling transcript, visuals, and takeaways."
+        },
+        "feedback": {
+          "type": "string",
+          "description": "Constructive AI feedback on content clarity, pacing, and presentation."
+        },
+        "fullTranscript": {
+          "type": "string",
+          "description": "Full audio-to-text transcription."
+        },
+        "detectedWordings": {
+          "type": "array",
+          "description": "Key phrases, exact quotes, and recurring terminology detected."
+        },
+        "transcriptSegments": {
+          "type": "array",
+          "description": "Timestamped transcript segments with speaker labels."
+        },
+        "actionItems": {
+          "type": "array",
+          "description": "Extracted action items or key takeaways."
+        },
+        "userNotes": {
+          "type": "string",
+          "description": "Personal notes added by the user."
+        },
+        "starred": {
+          "type": "boolean",
+          "description": "Whether the user bookmarked this analysis."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "sourceType",
+        "sourceLabel",
+        "durationLabel",
+        "language",
+        "toneAndMood",
+        "summary",
+        "compiledSense",
+        "feedback",
+        "fullTranscript",
+        "detectedWordings",
+        "transcriptSegments",
+        "actionItems",
+        "userNotes",
+        "starred",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/analyses/{analysisId}": {
+      "schema": {
+        "$ref": "#/entities/VideoAnalysis"
+      },
+      "description": "Per-user collection of video transcriptions, wording detections, feedback, and compiled analyses."
+    }
+  }
+}

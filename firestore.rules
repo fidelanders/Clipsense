@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidSourceType(value) {
+      return value is string && value in ['URL', 'DRIVE', 'DEVICE'];
+    }
+
+    function isValidVideoAnalysis(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             isValidSourceType(data.sourceType) &&
+             data.sourceLabel is string && data.sourceLabel.size() >= 1 && data.sourceLabel.size() <= 300 &&
+             (!('sourceUrl' in data) || (data.sourceUrl is string && data.sourceUrl.size() <= 2048)) &&
+             data.durationLabel is string && data.durationLabel.size() >= 1 && data.durationLabel.size() <= 40 &&
+             data.language is string && data.language.size() >= 1 && data.language.size() <= 60 &&
+             data.toneAndMood is string && data.toneAndMood.size() >= 1 && data.toneAndMood.size() <= 120 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 5000 &&
+             data.compiledSense is string && data.compiledSense.size() >= 1 && data.compiledSense.size() <= 30000 &&
+             data.feedback is string && data.feedback.size() >= 1 && data.feedback.size() <= 15000 &&
+             data.fullTranscript is string && data.fullTranscript.size() <= 100000 &&
+             data.detectedWordings is list && data.detectedWordings.size() <= 40 &&
+             (data.detectedWordings.size() == 0 || data.detectedWordings[0] is map) &&
+             data.transcriptSegments is list && data.transcriptSegments.size() <= 250 &&
+             (data.transcriptSegments.size() == 0 || data.transcriptSegments[0] is map) &&
+             data.actionItems is list && data.actionItems.size() <= 30 &&
+             (data.actionItems.size() == 0 || data.actionItems[0] is string) &&
+             data.userNotes is string && data.userNotes.size() <= 10000 &&
+             data.starred is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/analyses/{analysisId} {
+      allow get: if isOwner(userId) && isValidId(analysisId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(analysisId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'sourceType', 'sourceLabel',
+                         'durationLabel', 'language', 'toneAndMood', 'summary',
+                         'compiledSense', 'feedback', 'fullTranscript',
+                         'detectedWordings', 'transcriptSegments', 'actionItems',
+                         'userNotes', 'starred', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'sourceType', 'sourceLabel', 'sourceUrl',
+                         'durationLabel', 'language', 'toneAndMood', 'summary',
+                         'compiledSense', 'feedback', 'fullTranscript',
+                         'detectedWordings', 'transcriptSegments', 'actionItems',
+                         'userNotes', 'starred', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidVideoAnalysis(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(analysisId) &&
+                       isValidVideoAnalysis(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'userNotes', 'starred', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(analysisId);
+    }
+  }
+}
